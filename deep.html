@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Porsche 911 GT3 RS</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js">
+    </script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --porsche-red: #E2001A;
+            --porsche-dark: #0a0a0a;
+            --porsche-light: #f5f3ef;
+            --porsche-gray: #8a8a8a;
+            --porsche-mid: #1a1a1a;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            background: var(--porsche-dark);
+            color: var(--porsche-light);
+            font-family: 'Barlow', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ---- CANVAS ---- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #canvas-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* ---- NAV ---- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 28px 60px;
+            mix-blend-mode: normal;
+        }
+
+        .nav-logo {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 900;
+            font-size: 22px;
+            letter-spacing: 6px;
+            color: var(--porsche-light);
+            text-transform: uppercase;
+        }
+
+        .nav-logo span {
+            color: var(--porsche-red);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--porsche-gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--porsche-light);
+        }
+
+        /* ---- SECTIONS ---- */
+        .section {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        /* Section 1 - HERO */
+        .hero {
+            min-height: 100vh;
+            justify-content: flex-start;
+            padding: 0 60px;
+        }
+
+        .hero-content {
+            padding-top: 20vh;
+        }
+
+        .hero-eyebrow {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            letter-spacing: 5px;
+            color: var(--porsche-red);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            opacity: 0;
+        }
+
+        .hero-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 900;
+            font-size: clamp(70px, 10vw, 140px);
+            line-height: 0.92;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            opacity: 0;
+        }
+
+        .hero-title .line2 {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(245, 243, 239, 0.4);
+        }
+
+        .hero-title .red {
+            color: var(--porsche-red);
+        }
+
+        .hero-sub {
+            margin-top: 40px;
+            font-size: 14px;
+            color: var(--porsche-gray);
+            letter-spacing: 1px;
+            max-width: 320px;
+            line-height: 1.8;
+            opacity: 0;
+        }
+
+        .hero-cta {
+            margin-top: 50px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            opacity: 0;
+            pointer-events: all;
+        }
+
+        .btn-primary {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: var(--porsche-red);
+            color: #fff;
+            border: none;
+            padding: 16px 36px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #c00015;
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: transparent;
+            color: var(--porsche-gray);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 16px 36px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--porsche-light);
+            color: var(--porsche-light);
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 40px;
+            left: 60px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .scroll-line {
+            width: 40px;
+            height: 1px;
+            background: var(--porsche-red);
+        }
+
+        .scroll-text {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--porsche-gray);
+            text-transform: uppercase;
+        }
+
+        /* Scroll progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: var(--porsche-red);
+            z-index: 200;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        /* Section 2 - PERFORMANCE */
+        .section-2 {
+            min-height: 200vh;
+            align-items: flex-start;
+            padding-top: 30vh;
+        }
+
+        .section-2-inner {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        .section-2-content {
+            max-width: 480px;
+        }
+
+        /* Section 3 - SPECS */
+        .section-3 {
+            min-height: 200vh;
+            align-items: flex-start;
+        }
+
+        .section-3-inner {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        .section-3-content {
+            max-width: 420px;
+            text-align: right;
+        }
+
+        /* Section 4 - AEROKIT */
+        .section-4 {
+            min-height: 200vh;
+            align-items: flex-start;
+        }
+
+        .section-4-inner {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        /* Section 5 - HERITAGE (NEW) */
+        .section-5 {
+            min-height: 200vh;
+            align-items: flex-start;
+        }
+
+        .section-5-inner {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        .section-5-content {
+            max-width: 440px;
+            text-align: right;
+        }
+
+        /* Section 6 - TECHNOLOGY (NEW) */
+        .section-6 {
+            min-height: 200vh;
+            align-items: flex-start;
+        }
+
+        .section-6-inner {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0 60px;
+        }
+
+        .section-6-content {
+            max-width: 480px;
+        }
+
+        /* Section 7 - FINALE */
+        .finale {
+            min-height: 100vh;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            background: linear-gradient(to top, #0a0a0a 0%, transparent 100%);
+        }
+
+        /* ---- TYPOGRAPHY REUSE ---- */
+        .section-tag {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            letter-spacing: 5px;
+            color: var(--porsche-red);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .section-heading {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 900;
+            font-size: clamp(44px, 6vw, 88px);
+            text-transform: uppercase;
+            line-height: 0.92;
+            letter-spacing: -1px;
+        }
+
+        .section-heading .outline {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(245, 243, 239, 0.25);
+        }
+
+        .section-body {
+            margin-top: 28px;
+            font-size: 14px;
+            color: var(--porsche-gray);
+            line-height: 1.9;
+            letter-spacing: 0.3px;
+        }
+
+        .divider {
+            width: 40px;
+            height: 1px;
+            background: var(--porsche-red);
+            margin: 24px 0;
+        }
+
+        .divider-right {
+            margin-left: auto;
+        }
+
+        /* Stats */
+        .stat-row {
+            display: flex;
+            gap: 50px;
+            margin-top: 36px;
+        }
+
+        .stat-right {
+            justify-content: flex-end;
+        }
+
+        .stat-num {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 52px;
+            line-height: 1;
+            color: var(--porsche-light);
+        }
+
+        .stat-num sup {
+            font-size: 20px;
+            vertical-align: super;
+            color: var(--porsche-red);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--porsche-gray);
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* Specs list */
+        .specs-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .specs-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 13px;
+        }
+
+        .spec-key {
+            color: var(--porsche-gray);
+            letter-spacing: 1px;
+        }
+
+        .spec-val {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        /* Timeline list for Heritage section */
+        .timeline-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .timeline-list li {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .timeline-year {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--porsche-red);
+            min-width: 55px;
+            letter-spacing: 1px;
+        }
+
+        .timeline-desc {
+            color: var(--porsche-gray);
+            letter-spacing: 0.5px;
+            line-height: 1.6;
+        }
+
+        .timeline-desc strong {
+            color: var(--porsche-light);
+            font-weight: 500;
+            display: block;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        /* ---- NOISE OVERLAY ---- */
+        .noise {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+        }
+
+        /* ---- SIDE NUMBER ---- */
+        .side-num {
+            position: fixed;
+            right: 60px;
+            bottom: 40px;
+            z-index: 100;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--porsche-gray);
+        }
+
+        .side-num span {
+            color: var(--porsche-light);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* ---- VIGNETTE ---- */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.65) 100%);
+        }
+
+        /* ---- GROUND LINE ---- */
+        .ground-line {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--porsche-red) 30%, var(--porsche-red) 70%, transparent);
+            opacity: 0.25;
+            z-index: 5;
+        }
+
+        /* Finale */
+        .finale-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 900;
+            font-size: clamp(50px, 9vw, 130px);
+            text-transform: uppercase;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .finale-sub {
+            font-size: 13px;
+            color: var(--porsche-gray);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 20px;
+        }
+
+        .finale-btn {
+            margin-top: 50px;
+            display: inline-block;
+            pointer-events: all;
+        }
+
+        /* Animated underline for section tags */
+        @keyframes slideIn {
+            from {
+                transform: scaleX(0);
+                transform-origin: left;
+            }
+
+            to {
+                transform: scaleX(1);
+                transform-origin: left;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            nav {
+                padding: 20px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 0 24px;
+            }
+
+            .section-2-inner,
+            .section-3-inner,
+            .section-4-inner,
+            .section-5-inner,
+            .section-6-inner {
+                padding: 0 24px;
+            }
+
+            .scroll-indicator {
+                left: 24px;
+            }
+
+            .side-num {
+                right: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Overlays -->
+    <div class="noise"></div>
+    <div class="vignette"></div>
+    <div class="ground-line"></div>
+    <div class="progress-bar" id="progress-bar"></div>
+
+    <!-- Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Nav -->
+    <nav>
+        <div class="nav-logo">Porsche <span>911</span></div>
+        <ul class="nav-links">
+            <li><a href="#">Performance</a></li>
+            <li><a href="#">Aerodynamics</a></li>
+            <li><a href="#">Specs</a></li>
+            <li><a href="#">Configure</a></li>
+        </ul>
+    </nav>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator" id="scroll-indicator">
+        <div class="scroll-line"></div>
+        <span class="scroll-text">Scroll</span>
+    </div>
+
+    <!-- Side number -->
+    <div class="side-num" id="side-num">
+        <span id="section-num">01</span> / 06
+    </div>
+
+    <!-- ========== SECTION 1 — HERO ========== -->
+    <section class="section hero" id="sec1">
+        <div class="hero-content">
+            <p class="hero-eyebrow" id="hero-eyebrow">The Apex Predator</p>
+            <h1 class="hero-title" id="hero-title">
+                <div>Porsche</div>
+                <div class="line2">911 GT3</div>
+                <div class="red">RS</div>
+            </h1>
+            <p class="hero-sub" id="hero-sub">
+                Pure motorsport DNA. 525 bhp naturally aspirated flat-six. Track-focused aerodynamics. Born on the
+                Nürburgring.
+            </p>
+            <div class="hero-cta" id="hero-cta">
+                <button class="btn-primary">Configure Yours</button>
+                <button class="btn-ghost">Explore</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SECTION 2 — PERFORMANCE ========== -->
+    <section class="section section-2" id="sec2">
+        <div class="section-2-inner">
+            <div class="section-2-content">
+                <p class="section-tag">Pure Performance</p>
+                <h2 class="section-heading">
+                    Flat-Six<br>
+                    <span class="outline">4.0 Litre</span><br>
+                    Engine
+                </h2>
+                <div class="divider"></div>
+                <p class="section-body">
+                    A naturally aspirated 4.0-litre six-cylinder engine that revs to 9,000 rpm. No turbo. No compromise.
+                    Just raw mechanical music and 525 horsepower at your right foot.
+                </p>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-num">525<sup>ps</sup></div>
+                        <div class="stat-label">Max Power</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">9<sup>k</sup></div>
+                        <div class="stat-label">RPM Redline</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">3.2<sup>s</sup></div>
+                        <div class="stat-label">0–100 km/h</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SECTION 3 — SPECS ========== -->
+    <section class="section section-3" id="sec3">
+        <div class="section-3-inner">
+            <div class="section-3-content">
+                <p class="section-tag">Technical Data</p>
+                <h2 class="section-heading">
+                    Race-Bred<br>
+                    <span class="outline">DNA</span>
+                </h2>
+                <div class="divider divider-right"></div>
+                <ul class="specs-list">
+                    <li>
+                        <span class="spec-key">Engine</span>
+                        <span class="spec-val">Flat-6 NA 4.0L</span>
+                    </li>
+                    <li>
+                        <span class="spec-key">Output</span>
+                        <span class="spec-val">525 PS / 9,000 rpm</span>
+                    </li>
+                    <li>
+                        <span class="spec-key">Torque</span>
+                        <span class="spec-val">465 Nm</span>
+                    </li>
+                    <li>
+                        <span class="spec-key">Transmission</span>
+                        <span class="spec-val">7-speed PDK</span>
+                    </li>
+                    <li>
+                        <span class="spec-key">Top Speed</span>
+                        <span class="spec-val">296 km/h</span>
+                    </li>
+                    <li>
+                        <span class="spec-key">Weight</span>
+                        <span class="spec-val">1,450 kg</span>
+                    </li>
+                    <li>
+                        <span class="spec-key">Wheelbase</span>
+                        <span class="spec-val">2,457 mm</span>
+                    </li>
+                    <li>
+                        <span class="spec-key">Drive</span>
+                        <span class="spec-val">Rear-wheel drive</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SECTION 4 — AEROKIT ========== -->
+    <section class="section section-4" id="sec4">
+        <div class="section-4-inner">
+            <div class="section-2-content">
+                <p class="section-tag">Active Aerokit</p>
+                <h2 class="section-heading">
+                    Maximum<br>
+                    <span class="outline">Downforce</span>
+                </h2>
+                <div class="divider"></div>
+                <p class="section-body">
+                    The Swan Neck rear wing and active front splitter generate up to 409 kg of downforce at 200 km/h —
+                    holding you to the tarmac like a racing slick.
+                </p>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-num">409<sup>kg</sup></div>
+                        <div class="stat-label">Downforce</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">200<sup>kmh</sup></div>
+                        <div class="stat-label">At Speed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SECTION 5 — MOTORSPORT HERITAGE (NEW) ========== -->
+    <section class="section section-5" id="sec5">
+        <div class="section-5-inner">
+            <div class="section-5-content">
+                <p class="section-tag">Motorsport Heritage</p>
+                <h2 class="section-heading">
+                    Born on<br>
+                    <span class="outline">The Track</span>
+                </h2>
+                <div class="divider divider-right"></div>
+                <p class="section-body">
+                    From the 24 Hours of Le Mans to the Nürburgring Nordschleife, Porsche's racing pedigree runs deep.
+                    The GT3 RS carries the DNA of over 30,000 race victories.
+                </p>
+                <ul class="timeline-list">
+                    <li>
+                        <span class="timeline-desc"><strong>Nürburgring</strong>Lap time: 6:49.3</span>
+                        <span class="timeline-year">2022</span>
+                    </li>
+                    <li>
+                        <span class="timeline-desc"><strong>Le Mans</strong>19 overall wins</span>
+                        <span class="timeline-year">'70–'17</span>
+                    </li>
+                    <li>
+                        <span class="timeline-desc"><strong>Carrera Cup</strong>Global one-make series</span>
+                        <span class="timeline-year">1990+</span>
+                    </li>
+                    <li>
+                        <span class="timeline-desc"><strong>GT3 Class</strong>Dominant since inception</span>
+                        <span class="timeline-year">2005+</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SECTION 6 — PDK & TECHNOLOGY (NEW) ========== -->
+    <section class="section section-6" id="sec6">
+        <div class="section-6-inner">
+            <div class="section-6-content">
+                <p class="section-tag">Advanced Technology</p>
+                <h2 class="section-heading">
+                    7-Speed<br>
+                    <span class="outline">PDK</span><br>
+                    Gearbox
+                </h2>
+                <div class="divider"></div>
+                <p class="section-body">
+                    The lightning-fast 7-speed PDK dual-clutch transmission shifts in milliseconds. Combined with
+                    rear-axle steering and Porsche Torque Vectoring, every corner becomes an invitation.
+                </p>
+                <div class="stat-row">
+                    <div class="stat-item">
+                        <div class="stat-num">7<sup>spd</sup></div>
+                        <div class="stat-label">PDK Gearbox</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">50<sup>ms</sup></div>
+                        <div class="stat-label">Shift Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">PASM</div>
+                        <div class="stat-label">Adaptive Suspension</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SECTION 7 — FINALE ========== -->
+    <section class="section finale" id="sec7">
+        <div>
+            <p class="section-tag">Order Now</p>
+            <h2 class="finale-title">Build<br>Your <span style="color:var(--porsche-red)">GT3 RS</span></h2>
+            <p class="finale-sub">Starting from £ 183,600</p>
+            <div class="finale-btn">
+                <button class="btn-primary">Configure Now</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ============================================================
+        //  THREE.JS SCENE
+        // ============================================================
+        gsap.registerPlugin(ScrollTrigger);
+
+        const container = document.getElementById('canvas-container');
+        const W = window.innerWidth,
+            H = window.innerHeight;
+
+        // Scene
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0a0a0a, 0.015);
+
+        // Camera
+        const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 200);
+        camera.position.set(0, 1.2, 7);
+
+        // Renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(W, H);
+        renderer.setPixelRatio(1);
+        renderer.shadowMap.enabled = false;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+        container.appendChild(renderer.domElement);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.5);
+        sunLight.position.set(5, 10, 5);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        scene.add(sunLight);
+
+        const rimLight = new THREE.DirectionalLight(0xE2001A, 1.2);
+        rimLight.position.set(-5, 3, -5);
+        scene.add(rimLight);
+
+        const fillLight = new THREE.DirectionalLight(0x6699ff, 0.6);
+        fillLight.position.set(-3, 2, 4);
+        scene.add(fillLight);
+
+        const groundLight = new THREE.HemisphereLight(0x111111, 0x444444, 0.5);
+        scene.add(groundLight);
+
+
+        let lastTime = 0;
+        const fps = 60;
+        const interval = 1000 / fps;
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+
+            if (now - lastTime < interval) return;
+            lastTime = now;
+
+            renderer.render(scene, camera);
+        }
+
+        // ============================================================
+        //  PORSCHE 911 GT3 RS — LOAD FROM GLB FILE
+        // ============================================================
+        const carGroup = new THREE.Group();
+        scene.add(carGroup);
+
+        // Adjust these variables to match your GLB model's scale & orientation
+        const CAR_SCALE = 1.5; // Scale factor for the model
+        const CAR_Y_OFFSET = 0.35; // Vertical offset so wheels sit on the ground plane
+        const CAR_ROTATION_Y = Math.PI * 0.15; // Initial Y rotation (facing slightly to the side)
+
+        // Track wheels for spin animation (populated after model loads)
+        let wheelMeshes = [];
+
+        // Load the GLB model
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+            'porsche.glb',
+            (gltf) => {
+                const model = gltf.scene;
+
+                // Apply scale and position
+                model.scale.set(CAR_SCALE, CAR_SCALE, CAR_SCALE);
+                model.position.set(0, CAR_Y_OFFSET, 0);
+                model.rotation.y = CAR_ROTATION_Y;
+                model.castShadow = true;
+                model.receiveShadow = true;
+
+                // Enable shadows on all child meshes
+                model.traverse((child) => {
+                    if (child.isMesh) {
+                        child.castShadow = true;
+                        child.receiveShadow = true;
+
+                        // Optional: enhance materials slightly
+                        if (child.material) {
+                            child.material.roughness = Math.min(child.material.roughness || 0.1, 0.1);
+                            child.material.metalness = Math.max(child.material.metalness || 0.1, 0.1);
+                        }
+                        // Detect wheel meshes by name (common naming patterns)
+                        const name = child.name.toLowerCase();
+                        if (
+                            name.includes('wheel') ||
+                            name.includes('rim') ||
+                            name.includes('tire') ||
+                            name.includes('tyre') ||
+                            name.includes('disk') ||
+                            name.includes('disc')
+                        ) {
+                            wheelMeshes.push(child);
+                        }
+                    }
+                });
+
+                carGroup.add(model);
+                console.log('✅ Porsche GLB model loaded successfully!');
+                if (wheelMeshes.length > 0) {
+                    console.log(`🔄 Found ${wheelMeshes.length} wheel meshes for spin animation.`);
+                }
+            },
+            (progress) => {
+                // Loading progress
+                const pct = Math.round((progress.loaded / progress.total) * 100);
+                console.log(`Loading model: ${pct}%`);
+            },
+            (error) => {
+                console.error('❌ Error loading porsche.glb:', error);
+                console.warn('Make sure "porsche.glb" is in the same folder as this HTML file.');
+            }
+        );
+
+        // ---- GROUND ----
+
+
+
+
+        // Particle field (stars / dust)
+        const particleCount = 150;
+        const particleGeo = new THREE.BufferGeometry();
+        const particlePos = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount * 3; i += 3) {
+            particlePos[i] = (Math.random() - 0.5) * 60;
+            particlePos[i + 1] = Math.random() * 20 + 1;
+            particlePos[i + 2] = (Math.random() - 0.5) * 60;
+        }
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+        const particleMat = new THREE.PointsMaterial({
+            color: 0x888888, size: 0.05, transparent: true,
+            opacity: 0.5
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        // Initial car group position
+        carGroup.position.set(0, 0, 0);
+        carGroup.rotation.y = 0;
+
+        // ============================================================
+        //  GSAP ANIMATIONS
+        // ============================================================
+
+        // Hero intro
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        tl.from(camera.position, { z: 14, y: 3.5, duration: 2.2, ease: 'power2.inOut' }, 0)
+            .to('#hero-eyebrow', { opacity: 1, y: 0, duration: 0.8, delay: 0.6 }, 0)
+            .to('#hero-title', { opacity: 1, y: 0, duration: 1, delay: 0.9 }, 0)
+            .to('#hero-sub', { opacity: 1, y: 0, duration: 0.8, delay: 1.3 }, 0)
+            .to('#hero-cta', { opacity: 1, y: 0, duration: 0.8, delay: 1.6 }, 0);
+
+        gsap.set(['#hero-eyebrow', '#hero-title', '#hero-sub', '#hero-cta'], { y: 30 });
+
+        // ---- SECTION 2 — car moves left, slight tilt ----
+        ScrollTrigger.create({
+            trigger: '#sec2',
+            start: 'top bottom',
+            end: 'bottom top',
+            onUpdate: self => {
+                const p = self.progress;
+                carGroup.position.x = gsap.utils.interpolate(0, 1.8, Math.min(p * 2, 1));
+                carGroup.rotation.y = gsap.utils.interpolate(0, -Math.PI * 0.45, Math.min(p * 2, 1));
+                camera.position.z = gsap.utils.interpolate(7, 6.5, p);
+                camera.position.y = gsap.utils.interpolate(1.2, 1.0, p);
+            }
+        });
+
+        // ---- SECTION 3 — car rotates to rear/side, moves right ----
+        ScrollTrigger.create({
+            trigger: '#sec3',
+            start: 'top bottom',
+            end: 'bottom top',
+            onUpdate: self => {
+                const p = self.progress;
+                carGroup.position.x = gsap.utils.interpolate(1.8, -1.8, p);
+                carGroup.rotation.y = gsap.utils.interpolate(-Math.PI * 0.45, Math.PI * 0.55, p);
+                camera.position.z = gsap.utils.interpolate(6.5, 5.8, p);
+                camera.position.y = gsap.utils.interpolate(1.0, 1.4, p);
+            }
+        });
+
+        // ---- SECTION 4 — full rear view then back to center ----
+        ScrollTrigger.create({
+            trigger: '#sec4',
+            start: 'top bottom',
+            end: 'bottom top',
+            onUpdate: self => {
+                const p = self.progress;
+                carGroup.position.x = gsap.utils.interpolate(-1.8, 0, p);
+                carGroup.rotation.y = gsap.utils.interpolate(Math.PI * 0.55, Math.PI * 1.05, p);
+                camera.position.z = gsap.utils.interpolate(5.8, 7, p);
+                camera.position.y = gsap.utils.interpolate(1.4, 1.2, p);
+            }
+        });
+
+        // ---- SECTION 5 (NEW) — Heritage, slow profile rotation ----
+        ScrollTrigger.create({
+            trigger: '#sec5',
+            start: 'top bottom',
+            end: 'bottom top',
+            onUpdate: self => {
+                const p = self.progress;
+                carGroup.position.x = gsap.utils.interpolate(0, 1.2, p);
+                carGroup.rotation.y = gsap.utils.interpolate(Math.PI * 1.05, Math.PI * 1.5, p);
+                camera.position.z = gsap.utils.interpolate(7, 6.2, p);
+                camera.position.y = gsap.utils.interpolate(1.2, 1.3, p);
+            }
+        });
+
+        // ---- SECTION 6 (NEW) — Technology, close-up front angle ----
+        ScrollTrigger.create({
+            trigger: '#sec6',
+            start: 'top bottom',
+            end: 'bottom top',
+            onUpdate: self => {
+                const p = self.progress;
+                carGroup.position.x = gsap.utils.interpolate(1.2, -0.6, p);
+                carGroup.rotation.y = gsap.utils.interpolate(Math.PI * 1.5, Math.PI * 1.85, p);
+                camera.position.z = gsap.utils.interpolate(6.2, 5.5, p);
+                camera.position.y = gsap.utils.interpolate(1.3, 0.9, p);
+            }
+        });
+
+        // ---- SECTION 7 — finale spin ----
+        ScrollTrigger.create({
+            trigger: '#sec7',
+            start: 'top bottom',
+            end: 'bottom top',
+            onUpdate: self => {
+                const p = self.progress;
+                carGroup.rotation.y = gsap.utils.interpolate(Math.PI * 1.85, Math.PI * 2.2, p);
+                camera.position.z = gsap.utils.interpolate(5.5, 9, p);
+                camera.position.y = gsap.utils.interpolate(0.9, 2, p);
+            }
+        });
+
+        // Scroll indicator fade
+        ScrollTrigger.create({
+            trigger: '#sec2',
+            start: 'top 80%',
+            onEnter: () => gsap.to('#scroll-indicator', { opacity: 0, duration: 0.5 }),
+            onLeaveBack: () => gsap.to('#scroll-indicator', { opacity: 1, duration: 0.5 })
+        });
+
+        // Section number update (6 content sections + hero)
+        const sectionNums = ['01', '02', '03', '04', '05', '06'];
+        ['#sec2', '#sec3', '#sec4', '#sec5', '#sec6', '#sec7'].forEach((id, i) => {
+            ScrollTrigger.create({
+                trigger: id,
+                start: 'top 60%',
+                end: 'bottom 60%',
+                onEnter: () => gsap.to('#section-num', {
+                    textContent: sectionNums[i],
+                    duration: 0.3, ease: 'power1'
+                }),
+                onLeaveBack: () => gsap.to('#section-num', {
+                    textContent: i > 0 ? sectionNums[i -
+                        1] : '01', duration: 0.3
+                })
+            });
+        });
+
+        // Progress bar
+        window.addEventListener('scroll', () => {
+            const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+            document.getElementById('progress-bar').style.width = pct + '%';
+        });
+
+        // ============================================================
+        //  RENDER LOOP
+        // ============================================================
+        let mouseX = 0,
+            mouseY = 0;
+        window.addEventListener('mousemove', e => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        let time = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+
+            // Subtle float
+            carGroup.position.y = Math.sin(time * 0.7) * 0.018;
+
+            // Mouse parallax
+            camera.position.x += (mouseX * 0.6 - camera.position.x) * 0.04;
+            camera.lookAt(new THREE.Vector3(carGroup.position.x, 0.8, 0));
+
+            // Wheel spin (subtle) — works if wheel meshes were found in the GLB
+
+
+            // Particles drift
+            particles.rotation.y += 0.0003;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize
+        window.addEventListener('resize', () => {
+            const W = window.innerWidth,
+                H = window.innerHeight;
+            camera.aspect = W / H;
+            camera.updateProjectionMatrix();
+            renderer.setSize(W, H);
+            ScrollTrigger.refresh();
+        });
+    </script>
+</body>
+
+</html>
